@@ -25,7 +25,7 @@ function Shell({ children }: { children: ReactNode }) {
 
 function App() {
   const demo = new URLSearchParams(window.location.search).get("demo") === "1";
-  const { status, data, error, refreshing, refresh, now } = useDashboardData(demo);
+  const { status, data, refreshing, refresh, now } = useDashboardData(demo);
 
   if (status === "loading") {
     return (
@@ -45,9 +45,9 @@ function App() {
       <Shell>
         <section className="state-card">
           <h1>目前讀不到氣象資料</h1>
-          <p>{error ?? "目前沒有氣象資料。"}也可以直接查看中央氣象署網站。</p>
+          <p>請稍後重新載入，也可以直接查看中央氣象署網站。</p>
           <div className="state-actions">
-            <button className="btn-ghost" type="button" onClick={() => void refresh()} disabled={refreshing}>
+            <button className="btn-ghost btn-share" type="button" onClick={() => void refresh()} disabled={refreshing}>
               {refreshing ? "重新載入中…" : "重新載入"}
             </button>
             <a href="https://www.cwa.gov.tw/V8/C/W/OBS_UVI.html" target="_blank" rel="noopener noreferrer">

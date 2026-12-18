@@ -13,9 +13,16 @@ interface MapShape {
 const MAP = mapData as { viewBox: number[]; main: MapShape[]; matsu: MapShape[]; kinmen: MapShape[] };
 const SHAPES = [...MAP.main, ...MAP.matsu, ...MAP.kinmen];
 const INSETS: Array<[string, number, number, number, number]> = [
-  ["連江縣", 16, 22, 132, 140],
-  ["金門縣", 16, 190, 132, 110],
+  ["連江縣", 16, 22, 92, 88],
+  ["金門縣", 16, 118, 132, 110],
 ];
+// The island shapes are drawn in fixed coordinates; move them into their (smaller) frames.
+const INSET_SHAPE_TRANSFORM: Record<string, string> = {
+  連江縣: "translate(9 11) scale(0.65)",
+  金門縣: "translate(0 -72)",
+};
+// Tiny counties get an invisible, wider outline as a finger-sized tap target.
+const SMALL_COUNTIES = new Set(["嘉義市", "基隆市", "新竹市", "臺北市", "連江縣"]);
 const COLLAPSED_ROWS = 8;
 
 interface NationalProps {
@@ -98,17 +105,28 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
               const county = byName.get(shape.name);
               if (!county) return null;
               return (
-                <path
-                  key={shape.name}
-                  d={shape.d}
-                  className={`county${shape.name === selected ? " is-selected" : ""}`}
-                  fill={fill(county)}
-                  onClick={() => onSelect(shape.name)}
-                  onMouseEnter={() => setHovered(shape.name)}
-                  onMouseLeave={() => setHovered(null)}
-                >
-                  <title>{`${shape.name} ${describe(county)}`}</title>
-                </path>
+                <g key={shape.name} transform={INSET_SHAPE_TRANSFORM[shape.name]}>
+                  <path
+                    d={shape.d}
+                    className={`county${shape.name === selected ? " is-selected" : ""}`}
+                    fill={fill(county)}
+                    onClick={() => onSelect(shape.name)}
+                    onMouseEnter={() => setHovered(shape.name)}
+                    onMouseLeave={() => setHovered(null)}
+                  >
+                    <title>{`${shape.name} ${describe(county)}`}</title>
+                  </path>
+                  {SMALL_COUNTIES.has(shape.name) && (
+                    <path
+                      d={shape.d}
+                      className="county-hit"
+                      aria-hidden="true"
+                      onClick={() => onSelect(shape.name)}
+                      onMouseEnter={() => setHovered(shape.name)}
+                      onMouseLeave={() => setHovered(null)}
+                    />
+                  )}
+                </g>
               );
             })}
           </svg>
