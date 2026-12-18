@@ -112,7 +112,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 /* Brand mark (public/brand/mark.svg) and wordmark: 32px mark, 10px gap, 16/600 name, 12/500 subtitle. */
 .brand-mark { width: 32px; height: 32px; flex: none; display: block; }
 .brand-text { display: grid; line-height: 1.25; }
-.brand-sub { font-size: var(--fs-12); font-weight: 500; color: var(--muted); }
+.brand-sub { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
 .brand-name { font-weight: 600; font-size: var(--fs-16); letter-spacing: -0.01em; white-space: nowrap; }
 .county-picker { position: relative; display: flex; align-items: center; }
 .county-picker select {
@@ -140,9 +140,9 @@ main > * { min-width: 0; }
 .place-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-24); }
 .place-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); font-size: var(--fs-14); color: var(--ink); }
 .age-tag { color: var(--amber-ink); font-weight: 700; font-size: var(--fs-14); border: 1px solid color-mix(in srgb, var(--amber) 55%, transparent); border-radius: var(--radius-pill); padding: 0 var(--sp-8); }
-.day-nav { display: flex; gap: var(--sp-24); }
+.day-nav { display: flex; gap: var(--sp-8); }
 .day-nav button {
-  border: 0; background: none; padding: 0; min-height: var(--tap); font-size: var(--fs-16); font-weight: 500; color: var(--ink);
+  border: 0; background: none; padding: 0; min-height: var(--tap); min-width: var(--tap); text-align: left; font-size: var(--fs-16); font-weight: 500; color: var(--ink);
   cursor: pointer; border-bottom: 2px solid transparent;
 }
 .day-nav button[aria-pressed="true"] { font-weight: 700; border-bottom-color: var(--ink); }
@@ -253,6 +253,8 @@ main > * { min-width: 0; }
 .pack-list strong { display: block; font-size: var(--fs-16); word-break: keep-all; overflow-wrap: anywhere; }
 .pack-list span.why { display: block; color: var(--muted); font-size: var(--fs-14); line-height: 1.6; }
 .share-status { color: var(--accent); font-size: var(--fs-14); margin-top: var(--sp-8); min-height: 1.6em; }
+/* Empty live region: stay in the a11y tree but do not leave a blank band in the card. */
+.share-status:empty { min-height: 0; margin: calc(-1 * var(--sp-16)) 0 0; }
 #share-fallback { width: 100%; min-height: 9em; margin-top: var(--sp-8); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--fs-14); padding: var(--sp-12); }
 .burn { display: grid; gap: var(--sp-8); padding-top: var(--sp-16); border-top: 1px solid var(--line); }
 .burn-row { display: flex; align-items: center; gap: var(--sp-12); flex-wrap: wrap; font-size: var(--fs-14); color: var(--muted); }
@@ -294,7 +296,7 @@ main > * { min-width: 0; }
 .hour-table tbody tr { cursor: pointer; }
 .hour-table tbody tr:hover { background: var(--surface-2); }
 .hour-table tr.is-selected { background: var(--bg); }
-.hour-btn { border: 0; background: none; padding: 0; min-height: var(--tap); font: 500 var(--fs-16) var(--font-num); color: var(--ink); cursor: pointer; }
+.hour-btn { border: 0; background: none; padding: 0; min-height: var(--tap); min-width: var(--tap); text-align: left; font: 500 var(--fs-16) var(--font-num); color: var(--ink); cursor: pointer; }
 .hour-table tr.is-selected .hour-btn { font-weight: 700; }
 .uv-chip { display: inline-block; min-width: 2.25em; text-align: center; border-radius: var(--radius-sm); padding: 0 var(--sp-8); font-weight: 700; line-height: 1.75; }
 
