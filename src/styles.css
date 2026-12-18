@@ -338,7 +338,7 @@ main > * { min-width: 0; }
 @media (min-width: 880px) { .national { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--sp-32); align-items: start; } .map-box { grid-column: span 5; } .table-scroll { grid-column: span 7; } }
 .map-box svg { display: block; width: 100%; height: auto; max-width: 100%; }
 .map-box path.county { stroke: var(--surface); stroke-width: 0.8; cursor: pointer; transition: opacity 0.15s; }
-.map-box path.county-hit { fill: none; stroke: transparent; stroke-width: 46; pointer-events: stroke; cursor: pointer; }
+.map-box path.county-hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: stroke; cursor: pointer; }
 .map-box path.county:hover { opacity: 0.8; }
 .map-box path.county.is-selected { stroke: var(--ink); stroke-width: 2.2; }
 .map-box .inset-frame { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; }

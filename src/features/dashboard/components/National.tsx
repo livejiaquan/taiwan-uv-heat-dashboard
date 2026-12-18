@@ -23,6 +23,9 @@ const INSET_SHAPE_TRANSFORM: Record<string, string> = {
 };
 // Tiny counties get an invisible, wider outline as a finger-sized tap target.
 const SMALL_COUNTIES = new Set(["嘉義市", "基隆市", "新竹市", "臺北市", "連江縣"]);
+// Larger first, so the smaller county's tap target is drawn above its bigger neighbour's (基隆 over 臺北).
+const HIT_ORDER = ["臺北市", "基隆市", "新竹市", "嘉義市", "連江縣"];
+const HIT_WIDTH: Record<string, number> = { 臺北市: 16, 基隆市: 20, 新竹市: 24, 嘉義市: 26, 連江縣: 20 };
 const COLLAPSED_ROWS = 8;
 
 interface NationalProps {
@@ -73,6 +76,25 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
   const levels = metric === "uv" ? UV_LEVELS : HEAT_LEVELS;
   const anyMissing = counties.some((c) => value(c) === undefined);
   const ordered = [...SHAPES.filter((s) => s.name !== selected), ...SHAPES.filter((s) => s.name === selected)];
+  const renderBody = (shape: MapShape) => {
+    const county = byName.get(shape.name);
+    if (!county) return null;
+    return (
+      <g key={shape.name} transform={INSET_SHAPE_TRANSFORM[shape.name]}>
+        <path
+          d={shape.d}
+          className={`county${shape.name === selected ? " is-selected" : ""}`}
+          data-county={shape.name}
+          fill={fill(county)}
+          onClick={() => onSelect(shape.name)}
+          onMouseEnter={() => setHovered(shape.name)}
+          onMouseLeave={() => setHovered(null)}
+        >
+          <title>{`${shape.name} ${describe(county)}`}</title>
+        </path>
+      </g>
+    );
+  };
 
   return (
     <section aria-labelledby="national-title">
@@ -101,34 +123,23 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
                 </text>
               </g>
             ))}
-            {ordered.map((shape) => {
-              const county = byName.get(shape.name);
-              if (!county) return null;
-              return (
-                <g key={shape.name} transform={INSET_SHAPE_TRANSFORM[shape.name]}>
-                  <path
-                    d={shape.d}
-                    className={`county${shape.name === selected ? " is-selected" : ""}`}
-                    fill={fill(county)}
-                    onClick={() => onSelect(shape.name)}
-                    onMouseEnter={() => setHovered(shape.name)}
-                    onMouseLeave={() => setHovered(null)}
-                  >
-                    <title>{`${shape.name} ${describe(county)}`}</title>
-                  </path>
-                  {SMALL_COUNTIES.has(shape.name) && (
-                    <path
-                      d={shape.d}
-                      className="county-hit"
-                      aria-hidden="true"
-                      onClick={() => onSelect(shape.name)}
-                      onMouseEnter={() => setHovered(shape.name)}
-                      onMouseLeave={() => setHovered(null)}
-                    />
-                  )}
-                </g>
-              );
-            })}
+            {ordered.filter((shape) => !SMALL_COUNTIES.has(shape.name)).map(renderBody)}
+            {/* Invisible tap targets sit above the big counties but below the small ones, so a small county's own shape always wins. */}
+            {HIT_ORDER.flatMap((name) => SHAPES.filter((shape) => shape.name === name)).map((shape) => (
+              <g key={`hit-${shape.name}`} transform={INSET_SHAPE_TRANSFORM[shape.name]}>
+                <path
+                  d={shape.d}
+                  className="county-hit"
+                  data-county={shape.name}
+                  style={{ strokeWidth: HIT_WIDTH[shape.name] ?? 30 }}
+                  aria-hidden="true"
+                  onClick={() => onSelect(shape.name)}
+                  onMouseEnter={() => setHovered(shape.name)}
+                  onMouseLeave={() => setHovered(null)}
+                />
+              </g>
+            ))}
+            {ordered.filter((shape) => SMALL_COUNTIES.has(shape.name)).map(renderBody)}
           </svg>
           <div className="map-caption">
             <span>{`${caption.county} · ${describe(caption)}`}</span>
