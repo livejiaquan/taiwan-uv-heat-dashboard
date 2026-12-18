@@ -25,7 +25,7 @@ const INSET_SHAPE_TRANSFORM: Record<string, string> = {
 const SMALL_COUNTIES = new Set(["嘉義市", "基隆市", "新竹市", "臺北市", "連江縣"]);
 // Larger first, so the smaller county's tap target is drawn above its bigger neighbour's (基隆 over 臺北).
 const HIT_ORDER = ["臺北市", "基隆市", "新竹市", "嘉義市", "連江縣"];
-const HIT_WIDTH: Record<string, number> = { 臺北市: 16, 基隆市: 20, 新竹市: 24, 嘉義市: 26, 連江縣: 20 };
+const HIT_WIDTH: Record<string, number> = { 臺北市: 4, 基隆市: 4, 新竹市: 7, 嘉義市: 7, 連江縣: 20 };
 const COLLAPSED_ROWS = 8;
 
 interface NationalProps {
