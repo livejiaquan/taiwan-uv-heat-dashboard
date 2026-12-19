@@ -337,6 +337,7 @@ main > * { min-width: 0; }
 .map-box path.county-hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: stroke; cursor: pointer; }
 .map-box path.county:hover { opacity: 0.8; }
 .map-box path.county.is-selected { stroke: var(--ink); stroke-width: 2.2; }
+.map-box .inset-frame.is-selected { stroke: var(--ink); stroke-width: 2; }
 .map-box .inset-frame { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; pointer-events: all; cursor: pointer; }
 .map-box .inset-label { pointer-events: none; fill: var(--muted); font-size: var(--fs-14); font-family: var(--font-text); }
 .map-caption { display: grid; gap: var(--sp-8); padding-top: var(--sp-16); margin-top: var(--sp-16); font-size: var(--fs-14); color: var(--muted); border-top: 1px solid var(--line); }
