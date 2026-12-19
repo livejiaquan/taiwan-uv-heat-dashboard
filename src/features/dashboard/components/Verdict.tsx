@@ -298,9 +298,9 @@ function PackList(props: { county: string; day: DayOutlook; dayWord: string; dem
     <div className="pack">
       <div className="pack-head">
         <h2 className="pack-title">出門帶這些</h2>
-        <button className="btn-ghost btn-share" type="button" onClick={copy}>
+        <button className="btn-ghost btn-share" type="button" aria-label="複製提醒傳給家人" onClick={copy}>
           <Copy {...ICON} size={20} />
-          複製提醒傳給家人
+          複製<span className="copy-rest">提醒傳給家人</span>
         </button>
       </div>
       {items.length ? (

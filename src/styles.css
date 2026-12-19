@@ -219,16 +219,8 @@ main > * { min-width: 0; }
   .metric.fact dd { font-size: var(--fs-14); }
   .dt-long { display: none; }
 }
-/* Very narrow phones: three columns no longer fit, so the facts become a 44px-row list. */
-@media (max-width: 359px) {
-  .metric.fact { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); min-height: var(--tap); padding: 0; border-left: 0; }
-  .metric.fact + .metric.fact { border-top: 1px solid var(--line); }
-  .metric.fact dd { margin: 0; text-align: right; }
-  .dt-long { display: inline; }
-  .meter-value { flex-wrap: nowrap; gap: var(--sp-4); }
-  .meter-value .pill { padding-inline: 6px; }
-}
-.meter-value { display: flex; align-items: center; gap: var(--sp-8); flex-wrap: wrap; }
+.meter-value { display: flex; align-items: baseline; gap: var(--sp-8); flex-wrap: wrap; }
+.meter-value .pill { align-self: center; }
 .meter-value .num { font-size: var(--fs-28); font-weight: 800; line-height: 1.2; }
 .meter-value .unit { font-size: var(--fs-14); color: var(--muted); font-family: var(--font-num); margin-left: calc(-1 * var(--sp-4)); }
 .pill { display: inline-flex; align-items: center; border-radius: var(--radius-sm); padding: 0 var(--sp-8); font-size: var(--fs-14); font-weight: 700; line-height: 1.75; white-space: nowrap; }
@@ -255,7 +247,7 @@ main > * { min-width: 0; }
 @media (min-width: 560px) { .pack-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-32); } }
 @media (min-width: 880px) { .pack-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .pack-list li { display: flex; gap: var(--sp-12); align-items: flex-start; min-width: 0; padding-block: var(--sp-12); border-top: 1px solid var(--line); }
-.pack-list .tick { flex: none; width: 24px; height: 24px; color: var(--muted); display: grid; place-items: center; }
+.pack-list .tick { flex: none; width: 24px; height: 24px; color: var(--muted); display: grid; place-items: center start; }
 .pack-list strong { display: block; font-size: var(--fs-16); word-break: keep-all; overflow-wrap: anywhere; }
 .pack-list span.why { display: block; color: var(--muted); font-size: var(--fs-14); line-height: 1.6; }
 .share-status { color: var(--accent); font-size: var(--fs-14); margin-top: var(--sp-8); min-height: 1.6em; }
@@ -345,8 +337,8 @@ main > * { min-width: 0; }
 .map-box path.county-hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: stroke; cursor: pointer; }
 .map-box path.county:hover { opacity: 0.8; }
 .map-box path.county.is-selected { stroke: var(--ink); stroke-width: 2.2; }
-.map-box .inset-frame { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; }
-.map-box .inset-label { fill: var(--muted); font-size: var(--fs-14); font-family: var(--font-text); }
+.map-box .inset-frame { fill: var(--surface-2); stroke: var(--line); stroke-width: 1; pointer-events: all; cursor: pointer; }
+.map-box .inset-label { pointer-events: none; fill: var(--muted); font-size: var(--fs-14); font-family: var(--font-text); }
 .map-caption { display: grid; gap: var(--sp-8); padding-top: var(--sp-16); margin-top: var(--sp-16); font-size: var(--fs-14); color: var(--muted); border-top: 1px solid var(--line); }
 .map-caption > span:first-child { color: var(--ink); font-weight: 700; font-size: var(--fs-16); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-12); }
@@ -401,3 +393,16 @@ footer a { display: inline-flex; align-items: center; min-height: var(--tap); }
 .status-line .refresh { gap: var(--sp-4); }
 .county-picker svg { width: 16px; height: 16px; }
 
+/* Very narrow phones: three columns no longer fit, so the facts become a 44px-row list. */
+@media (max-width: 359px) {
+  .metric.fact { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-12); min-height: var(--tap); padding: 0; border-left: 0; }
+  .metric.fact + .metric.fact { border-top: 1px solid var(--line); }
+  .metric.fact dd { margin: 0; text-align: right; }
+  .dt-long { display: inline; }
+  .meter-value { flex-wrap: nowrap; gap: var(--sp-4); }
+  .gauge-track { gap: 2px; }
+  .tabs { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .copy-rest { display: none; }
+  .chart-legend { gap: var(--sp-8) var(--sp-12); }
+  .meter-value .pill { padding-inline: 6px; }
+}

@@ -117,7 +117,7 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
           <svg ref={svgRef} viewBox={MAP.viewBox.join(" ")} role="img" aria-label={`台灣各縣市${dayWord}最高值地圖`}>
             {INSETS.map(([name, fx, fy, fw, fh]) => (
               <g key={name}>
-                <rect className="inset-frame" x={fx} y={fy} width={fw} height={fh} rx={10} />
+                <rect className="inset-frame" x={fx} y={fy} width={fw} height={fh} rx={10} aria-hidden="true" onClick={() => onSelect(name)} />
                 <text className="inset-label" x={fx + 10} y={fy + 18}>
                   {name}
                 </text>
