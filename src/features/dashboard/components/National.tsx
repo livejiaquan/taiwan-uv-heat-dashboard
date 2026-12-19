@@ -13,12 +13,12 @@ interface MapShape {
 const MAP = mapData as { viewBox: number[]; main: MapShape[]; matsu: MapShape[]; kinmen: MapShape[] };
 const SHAPES = [...MAP.main, ...MAP.matsu, ...MAP.kinmen];
 const INSETS: Array<[string, number, number, number, number]> = [
-  ["連江縣", 16, 22, 92, 88],
+  ["連江縣", 16, 22, 132, 88],
   ["金門縣", 16, 118, 132, 110],
 ];
 // The island shapes are drawn in fixed coordinates; move them into their (smaller) frames.
 const INSET_SHAPE_TRANSFORM: Record<string, string> = {
-  連江縣: "translate(9 11) scale(0.65)",
+  連江縣: "translate(29 11) scale(0.65)",
   金門縣: "translate(0 -72)",
 };
 // Tiny counties get an invisible, wider outline as a finger-sized tap target.
@@ -52,7 +52,7 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
     if (!svg) return;
     try {
       const box = svg.getBBox();
-      if (box.width && box.height) svg.setAttribute("viewBox", `${box.x - 8} ${box.y - 8} ${box.width + 16} ${box.height + 16}`);
+      if (box.width && box.height) svg.setAttribute("viewBox", `${box.x - 0.5} ${box.y - 8} ${box.width + 8.5} ${box.height + 16}`);
     } catch {
       // getBBox is unavailable (e.g. not rendered); keep the default viewBox.
     }

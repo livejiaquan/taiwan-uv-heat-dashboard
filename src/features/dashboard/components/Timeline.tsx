@@ -24,9 +24,9 @@ interface TimelineProps {
   onView: (view: HourView) => void;
 }
 
-const T0 = 20;
 const T1 = 42;
-const TICKS = [24, 28, 32, 36, 40];
+/** Cool days extend the axis downward (multiples of 4) so the curve is not squashed against its floor. */
+const axisFloor = (lowest?: number) => (lowest === undefined || lowest >= 24 ? 20 : Math.floor((lowest - 2) / 4) * 4);
 
 function useElementWidth(ref: RefObject<HTMLElement | null>, mounted: boolean): number {
   const [width, setWidth] = useState(0);
@@ -64,6 +64,9 @@ export function Timeline({ day, dayWord, hour, nowHour, isNow, centerKey, demo, 
   const W = scroll ? padL + padR + colW * 24 : hostWidth;
   const x = (h: number) => padL + h * colW;
   const cx = (h: number) => x(h) + colW / 2;
+  const lowest = day.hours.reduce<number | undefined>((m, h) => (h.apparent === undefined ? m : m === undefined ? h.apparent : Math.min(m, h.apparent)), undefined);
+  const T0 = axisFloor(lowest);
+  const TICKS = Array.from({ length: Math.floor((40 - T0) / 4) + 1 }, (_, i) => T0 + 4 + i * 4).filter((t) => t <= 40);
   const y = (t: number) => top + areaH - ((Math.min(T1, Math.max(T0, t)) - T0) / (T1 - T0)) * areaH;
   const centerSelectedHour = useEffectEvent(() => {
     const scroller = scrollerRef.current;
@@ -288,18 +291,6 @@ export function Timeline({ day, dayWord, hour, nowHour, isNow, centerKey, demo, 
 
   return (
     <section aria-labelledby="timeline-title">
-      <div className="seg-row">
-        <div className="segmented" role="group" aria-label="顯示方式">
-          <button type="button" aria-pressed={view === "table"} onClick={() => onView("table")}>
-            <Table2 {...ICON} size={20} />
-            表格
-          </button>
-          <button type="button" aria-pressed={view === "chart"} onClick={() => onView("chart")}>
-            <ChartLine {...ICON} size={20} />
-            圖表
-          </button>
-        </div>
-      </div>
       <div className="section-head">
         <div>
           <h2 id="timeline-title">{dayWord}逐時</h2>
@@ -314,6 +305,18 @@ export function Timeline({ day, dayWord, hour, nowHour, isNow, centerKey, demo, 
         <button className="btn-ghost" type="button" onClick={onNow} disabled={isNow}>
           {nowHour === null ? "回到今天" : "回到現在"}
         </button>
+      </div>
+      <div className="seg-row">
+        <div className="segmented" role="group" aria-label="顯示方式">
+          <button type="button" aria-pressed={view === "table"} onClick={() => onView("table")}>
+            <Table2 {...ICON} size={16} />
+            表格
+          </button>
+          <button type="button" aria-pressed={view === "chart"} onClick={() => onView("chart")}>
+            <ChartLine {...ICON} size={16} />
+            圖表
+          </button>
+        </div>
       </div>
       {view === "table" ? (
         <div className="timeline is-table">
