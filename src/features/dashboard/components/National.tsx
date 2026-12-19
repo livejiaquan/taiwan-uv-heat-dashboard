@@ -13,9 +13,19 @@ interface MapShape {
 const MAP = mapData as { viewBox: number[]; main: MapShape[]; matsu: MapShape[]; kinmen: MapShape[] };
 const SHAPES = [...MAP.main, ...MAP.matsu, ...MAP.kinmen];
 const INSETS: Array<[string, number, number, number, number]> = [
-  ["連江縣", 16, 22, 132, 140],
-  ["金門縣", 16, 190, 132, 110],
+  ["連江縣", 16, 22, 132, 88],
+  ["金門縣", 16, 118, 132, 110],
 ];
+// The island shapes are drawn in fixed coordinates; move them into their (smaller) frames.
+const INSET_SHAPE_TRANSFORM: Record<string, string> = {
+  連江縣: "translate(29 11) scale(0.65)",
+  金門縣: "translate(0 -72)",
+};
+// Tiny counties get an invisible, wider outline as a finger-sized tap target.
+const SMALL_COUNTIES = new Set(["嘉義市", "基隆市", "新竹市", "臺北市", "連江縣"]);
+// Larger first, so the smaller county's tap target is drawn above its bigger neighbour's (基隆 over 臺北).
+const HIT_ORDER = ["臺北市", "基隆市", "新竹市", "嘉義市", "連江縣"];
+const HIT_WIDTH: Record<string, number> = { 臺北市: 4, 基隆市: 4, 新竹市: 7, 嘉義市: 7, 連江縣: 20 };
 const COLLAPSED_ROWS = 8;
 
 interface NationalProps {
@@ -42,7 +52,7 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
     if (!svg) return;
     try {
       const box = svg.getBBox();
-      if (box.width && box.height) svg.setAttribute("viewBox", `${box.x - 8} ${box.y - 8} ${box.width + 16} ${box.height + 16}`);
+      if (box.width && box.height) svg.setAttribute("viewBox", `${box.x - 0.5} ${box.y - 8} ${box.width + 8.5} ${box.height + 16}`);
     } catch {
       // getBBox is unavailable (e.g. not rendered); keep the default viewBox.
     }
@@ -66,6 +76,25 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
   const levels = metric === "uv" ? UV_LEVELS : HEAT_LEVELS;
   const anyMissing = counties.some((c) => value(c) === undefined);
   const ordered = [...SHAPES.filter((s) => s.name !== selected), ...SHAPES.filter((s) => s.name === selected)];
+  const renderBody = (shape: MapShape) => {
+    const county = byName.get(shape.name);
+    if (!county) return null;
+    return (
+      <g key={shape.name} transform={INSET_SHAPE_TRANSFORM[shape.name]}>
+        <path
+          d={shape.d}
+          className={`county${shape.name === selected ? " is-selected" : ""}`}
+          data-county={shape.name}
+          fill={fill(county)}
+          onClick={() => onSelect(shape.name)}
+          onMouseEnter={() => setHovered(shape.name)}
+          onMouseLeave={() => setHovered(null)}
+        >
+          <title>{`${shape.name} ${describe(county)}`}</title>
+        </path>
+      </g>
+    );
+  };
 
   return (
     <section aria-labelledby="national-title">
@@ -88,29 +117,29 @@ export function National({ counties, dayIndex, dayWord, selected, metric, onMetr
           <svg ref={svgRef} viewBox={MAP.viewBox.join(" ")} role="img" aria-label={`台灣各縣市${dayWord}最高值地圖`}>
             {INSETS.map(([name, fx, fy, fw, fh]) => (
               <g key={name}>
-                <rect className="inset-frame" x={fx} y={fy} width={fw} height={fh} rx={10} />
+                <rect className={`inset-frame${name === selected ? " is-selected" : ""}`} x={fx} y={fy} width={fw} height={fh} rx={10} aria-hidden="true" onClick={() => onSelect(name)} />
                 <text className="inset-label" x={fx + 10} y={fy + 18}>
                   {name}
                 </text>
               </g>
             ))}
-            {ordered.map((shape) => {
-              const county = byName.get(shape.name);
-              if (!county) return null;
-              return (
+            {ordered.filter((shape) => !SMALL_COUNTIES.has(shape.name)).map(renderBody)}
+            {/* Invisible tap targets sit above the big counties but below the small ones, so a small county's own shape always wins. */}
+            {HIT_ORDER.flatMap((name) => SHAPES.filter((shape) => shape.name === name)).map((shape) => (
+              <g key={`hit-${shape.name}`} transform={INSET_SHAPE_TRANSFORM[shape.name]}>
                 <path
-                  key={shape.name}
                   d={shape.d}
-                  className={`county${shape.name === selected ? " is-selected" : ""}`}
-                  fill={fill(county)}
+                  className="county-hit"
+                  data-county={shape.name}
+                  style={{ strokeWidth: HIT_WIDTH[shape.name] ?? 30 }}
+                  aria-hidden="true"
                   onClick={() => onSelect(shape.name)}
                   onMouseEnter={() => setHovered(shape.name)}
                   onMouseLeave={() => setHovered(null)}
-                >
-                  <title>{`${shape.name} ${describe(county)}`}</title>
-                </path>
-              );
-            })}
+                />
+              </g>
+            ))}
+            {ordered.filter((shape) => SMALL_COUNTIES.has(shape.name)).map(renderBody)}
           </svg>
           <div className="map-caption">
             <span>{`${caption.county} · ${describe(caption)}`}</span>
