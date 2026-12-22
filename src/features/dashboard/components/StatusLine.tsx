@@ -36,9 +36,11 @@ export function StatusLine({ data, county, now, refreshing, onRefresh }: StatusL
     <div className={`status-line${live ? ` is-${tier}` : " is-demo"}`} role="status">
       {stale ? (
         <div className="status-note">
-          <p className="status-note-title">{dataTimeLabel(data.dataTime, now)}</p>
+          <div className="status-note-head">
+            <p className="status-note-title">{dataTimeLabel(data.dataTime, now)}</p>
+            {refresh}
+          </div>
           <p>本站約每幾小時更新一次，有時更久，最新數據請見{official}。</p>
-          {refresh}
         </div>
       ) : (
         <>
