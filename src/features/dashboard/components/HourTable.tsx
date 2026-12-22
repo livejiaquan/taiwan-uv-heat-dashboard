@@ -50,7 +50,10 @@ export function HourTable({ day, hour, nowHour, onSelect }: HourTableProps) {
                   {h.uv === undefined ? (
                     "--"
                   ) : (
-                    <span className="uv-chip" style={{ background: uvColor(ul), color: uvInk(ul) }}>
+                    <span
+                      className={h.uv < 0.5 ? "uv-chip is-zero" : "uv-chip"}
+                      style={h.uv < 0.5 ? undefined : { background: uvColor(ul), color: uvInk(ul) }}
+                    >
                       {Math.round(h.uv)}
                     </span>
                   )}

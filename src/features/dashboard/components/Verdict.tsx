@@ -103,7 +103,6 @@ export function Verdict(props: VerdictProps) {
           <p className="place-sub">
             <span>{`${isNow ? "現在" : dayWord} ${pad2(hour)} 時`}</span>
             {day.weather ? <span>{day.weather}</span> : null}
-            {staleLabel?.tier === "unusable" ? <span className="age-tag">{`${staleLabel.age}的資料`}</span> : null}
           </p>
           {status}
         </div>
@@ -128,7 +127,7 @@ export function Verdict(props: VerdictProps) {
         </p>
       ) : null}
 
-      <div className="answer" aria-live="polite" aria-atomic="true">
+      <div className={`answer${risk === "var(--missing)" ? " no-risk" : ""}`} aria-live="polite" aria-atomic="true">
         <h1 id="v-title" ref={titleRef}>
           {verdict.title}
         </h1>

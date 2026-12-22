@@ -141,7 +141,6 @@ main > * { min-width: 0; }
 .place-name { font-size: var(--fs-second); font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; }
 .place-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-4) var(--sp-24); }
 .place-sub { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); font-size: var(--fs-14); color: var(--ink); }
-.age-tag { color: var(--amber-ink); font-weight: 700; font-size: var(--fs-14); border: 1px solid color-mix(in srgb, var(--amber) 55%, transparent); border-radius: var(--radius-pill); padding: 0 var(--sp-8); }
 
 /* Data time (fourth round): neutral when recent, amber when older, never a banner over content. */
 .status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-12); font-size: var(--fs-14); color: var(--muted); }
@@ -159,11 +158,13 @@ main > * { min-width: 0; }
   text-decoration: underline; text-underline-offset: 3px; white-space: nowrap;
 }
 .status-line .refresh[disabled] { color: var(--muted); cursor: default; text-decoration: none; }
-.status-explain { flex-basis: 100%; }
 .status-note {
   flex-basis: 100%; order: -1; padding: var(--sp-8) var(--sp-12); border-left: 4px solid var(--amber);
   border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); color: var(--ink);
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4);
 }
+.status-note-title { font-weight: 700; color: var(--amber-ink); }
+.status-note p { margin: 0; }
 .status-issues { flex-basis: 100%; margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-4); }
 .status-issues li::before { content: "！"; color: var(--amber-ink); font-weight: 700; margin-right: var(--sp-4); }
 @media (max-width: 879px) { .status-detail { display: none; } }
@@ -179,7 +180,7 @@ main > * { min-width: 0; }
   font-size: var(--fs-focal); line-height: 1.2; font-weight: 800; letter-spacing: -0.01em;
   word-break: keep-all; overflow-wrap: anywhere;
 }
-.answer h1::before {
+.answer:not(.no-risk) h1::before {
   content: ""; display: block; width: 48px; height: 8px; border-radius: var(--radius-pill); background: var(--risk, var(--missing));
   margin-bottom: var(--sp-16);
 }
@@ -299,6 +300,7 @@ main > * { min-width: 0; }
 .hour-table tr.is-selected { background: var(--bg); }
 .hour-btn { border: 0; background: none; padding: 0; min-height: var(--tap); min-width: var(--tap); text-align: left; font: 500 var(--fs-16) var(--font-num); color: var(--ink); cursor: pointer; }
 .hour-table tr.is-selected .hour-btn { font-weight: 700; }
+.uv-chip.is-zero { color: var(--muted); font-weight: 500; }
 .uv-chip { display: inline-block; min-width: 2.25em; text-align: center; border-radius: var(--radius-sm); padding: 0 var(--sp-8); font-weight: 700; line-height: 1.75; }
 
 /* Chart view */
