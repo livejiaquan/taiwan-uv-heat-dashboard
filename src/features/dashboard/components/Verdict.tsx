@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Check, Copy, Flame, Footprints, ShieldCheck, Sun, Thermometer, type LucideIcon } from "lucide-react";
+import { ChevronDown, Copy, Droplet, Flame, Footprints, Glasses, ShieldCheck, Sun, Thermometer, Umbrella, type LucideIcon } from "lucide-react";
 import { factsFor, packFor, shareText, verdictFor } from "../../../lib/guidance";
 import {
   HEAT_LEVELS,
@@ -16,6 +16,12 @@ import {
 import { formatClock, pad2 } from "../../../lib/time";
 import type { CountyOutlook, DayOutlook, MetricOrigin } from "../../../lib/types";
 import { ICON } from "./icons";
+
+/** Keep "09–15 時" and "14 時 · 28°" on one line; only the 、 between ranges may wrap. */
+const nb = (text: string) => text.replace(/ /g, "\u00a0").replace(/–/g, "–\u2060");
+
+/** A plain, non-interactive icon per item, so the list does not look like a row of checkboxes. */
+const PACK_ICON: Record<string, LucideIcon> = { 防曬乳: Sun, 晴雨兩用傘: Umbrella, 陽傘或寬簷帽: Umbrella, 雨傘: Umbrella, 太陽眼鏡: Glasses, 水壺: Droplet };
 
 const sourceText = (origin?: MetricOrigin): string => {
   if (!origin) return "資料不足";
@@ -97,11 +103,10 @@ export function Verdict(props: VerdictProps) {
           <p className="place-sub">
             <span>{`${isNow ? "現在" : dayWord} ${pad2(hour)} 時`}</span>
             {day.weather ? <span>{day.weather}</span> : null}
-            {staleLabel?.tier === "unusable" ? <span className="age-tag">{`${staleLabel.age}的資料`}</span> : null}
           </p>
           {status}
         </div>
-        <div className="day-nav" role="group" aria-label="日期">
+        <div className="day-nav segmented" role="group" aria-label="日期">
           {(["今天", "明天"] as const).map((label, index) => (
             <button key={label} type="button" aria-pressed={dayIndex === index} onClick={() => onDay(index as 0 | 1)}>
               {label}
@@ -122,7 +127,7 @@ export function Verdict(props: VerdictProps) {
         </p>
       ) : null}
 
-      <div className="answer" aria-live="polite" aria-atomic="true">
+      <div className={`answer${risk === "var(--missing)" ? " no-risk" : ""}`} aria-live="polite" aria-atomic="true">
         <h1 id="v-title" ref={titleRef}>
           {verdict.title}
         </h1>
@@ -140,19 +145,19 @@ export function Verdict(props: VerdictProps) {
           {metric(Thermometer, "體感溫度", point?.temperature === undefined ? "氣溫 --" : `氣溫 ${Math.round(point.temperature)}°`, verdict.apparent, "°C", verdict.heatIndex, HEAT_LEVELS, heatColor, heatInk, HEAT_SCALE)}
           <div className="metric fact">
             <dt className="metric-label"><ShieldCheck {...ICON} size={16} />需要防曬</dt>
-            <dd>{verdict.protectText}</dd>
+            <dd>{nb(verdict.protectText)}</dd>
           </div>
           <div className="metric fact">
             <dt className="metric-label"><Flame {...ICON} size={16} />已知最高<span className="dt-long">體感</span></dt>
             <dd>
               {facts.peakHour === undefined || day.apparentMax === undefined
                 ? "--"
-                : `${pad2(facts.peakHour)} 時 · ${Math.round(day.apparentMax)}°`}
+                : nb(`${pad2(facts.peakHour)} 時 · ${Math.round(day.apparentMax)}°`)}
             </dd>
           </div>
           <div className="metric fact">
             <dt className="metric-label"><Footprints {...ICON} size={16} />適合運動</dt>
-            <dd>{facts.exercise.length ? facts.exercise.join("、") : "無法確認"}</dd>
+            <dd>{facts.exercise.length ? nb(facts.exercise.map((r) => r.replace(/ 時$/, "")).join("、") + " 時") : "無法確認"}</dd>
           </div>
         </dl>
         {!demo ? (
@@ -292,9 +297,11 @@ function PackList(props: { county: string; day: DayOutlook; dayWord: string; dem
     <div className="pack">
       <div className="pack-head">
         <h2 className="pack-title">出門帶這些</h2>
-        <button className="btn-ghost btn-share" type="button" onClick={copy}>
+        <button className="btn-ghost btn-share" type="button" aria-label="複製提醒傳給家人" onClick={copy}>
           <Copy {...ICON} size={20} />
-          複製提醒傳給家人
+          <span>
+            複製<span className="copy-rest">提醒傳給家人</span>
+          </span>
         </button>
       </div>
       {items.length ? (
@@ -302,7 +309,10 @@ function PackList(props: { county: string; day: DayOutlook; dayWord: string; dem
           {items.map(([item, why]) => (
             <li key={item}>
               <span className="tick" aria-hidden="true">
-                <Check {...ICON} size={16} />
+                {(() => {
+                  const Icon = PACK_ICON[item] ?? Sun;
+                  return <Icon {...ICON} size={20} />;
+                })()}
               </span>
               <span>
                 <strong>{item}</strong>
@@ -343,13 +353,16 @@ export function PackSection(props: { county: string; day: DayOutlook; dayWord: s
       <div className="burn">
         <div className="burn-row">
           <label htmlFor="skin-select">你的膚質</label>
-          <select id="skin-select" value={skin} onChange={(event) => onSkin(Number(event.target.value))}>
-            {SKIN_TYPES.map((type, index) => (
-              <option key={type.label} value={index}>
-                {type.label}
-              </option>
-            ))}
-          </select>
+          <span className="select-wrap">
+            <select id="skin-select" value={skin} onChange={(event) => onSkin(Number(event.target.value))}>
+              {SKIN_TYPES.map((type, index) => (
+                <option key={type.label} value={index}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown {...ICON} size={16} />
+          </span>
         </div>
         <BurnText day={day} hour={hour} dayWord={dayWord} med={SKIN_TYPES[skin].med} />
       </div>

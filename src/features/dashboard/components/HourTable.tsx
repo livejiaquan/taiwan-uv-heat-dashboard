@@ -50,14 +50,17 @@ export function HourTable({ day, hour, nowHour, onSelect }: HourTableProps) {
                   {h.uv === undefined ? (
                     "--"
                   ) : (
-                    <span className="uv-chip" style={{ background: uvColor(ul), color: uvInk(ul) }}>
+                    <span
+                      className={h.uv < 0.5 ? "uv-chip is-zero" : "uv-chip"}
+                      style={h.uv < 0.5 ? undefined : { background: uvColor(ul), color: uvInk(ul) }}
+                    >
                       {Math.round(h.uv)}
                     </span>
                   )}
                 </td>
-                <td className="r hot">{num(h.apparent, "°")}</td>
+                <td className={`r${heatLevel(h.apparent) >= 2 ? " hot" : ""}`}>{num(h.apparent, "°")}</td>
                 <td className="r">{num(h.temperature, "°")}</td>
-                <td className="r wet">{h.rain === undefined ? "--" : h.rain}</td>
+                <td className={`r${(h.rain ?? 0) >= 50 ? " wet" : ""}`}>{h.rain === undefined ? "--" : h.rain}</td>
                 <td className="notes">{notes.join("・")}</td>
               </tr>
             );
